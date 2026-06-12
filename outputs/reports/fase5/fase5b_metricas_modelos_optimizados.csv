@@ -1,0 +1,4 @@
+modelo,accuracy,precision_fail_1,recall_fail_1,f1_fail_1,roc_auc,tn,fp,fn,tp,best_params
+Red Neuronal MLP,0.9194915254237288,0.898989898989899,0.9081632653061225,0.9035532994923858,0.9704968944099378,128,10,9,89,"{'model__alpha': 0.0001, 'model__hidden_layer_sizes': (64, 32), 'model__learning_rate_init': 0.001}"
+Regresion Logistica,0.9067796610169492,0.8584905660377359,0.9285714285714286,0.8921568627450981,0.9711623779946762,123,15,7,91,"{'model__C': 0.1, 'model__solver': 'lbfgs'}"
+Random Forest,0.9067796610169492,0.8653846153846154,0.9183673469387755,0.8910891089108911,0.9773735581188998,124,14,8,90,"{'model__max_depth': 8, 'model__max_features': 'sqrt', 'model__min_samples_leaf': 4, 'model__n_estimators': 200}"

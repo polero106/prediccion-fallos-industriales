@@ -1,0 +1,4 @@
+modelo,best_cv_f1,best_params
+Random Forest,0.8878453624804845,"{'model__max_depth': 8, 'model__max_features': 'sqrt', 'model__min_samples_leaf': 4, 'model__n_estimators': 200}"
+Regresion Logistica,0.8873254793699707,"{'model__C': 0.1, 'model__solver': 'lbfgs'}"
+Red Neuronal MLP,0.8848938684564244,"{'model__alpha': 0.0001, 'model__hidden_layer_sizes': (64, 32), 'model__learning_rate_init': 0.001}"

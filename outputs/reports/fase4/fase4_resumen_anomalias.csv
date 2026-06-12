@@ -1,0 +1,4 @@
+metodo,anomalias,anomalias_pct,fallos_en_normales_pct,fallos_en_anomalias_pct,fallos_en_anomalias
+Local Outlier Factor,95,10.07423117709438,40.91981132075472,48.421052631578945,46
+Distancia robusta,95,10.07423117709438,41.62735849056604,42.10526315789473,40
+Consenso LOF + distancia robusta,37,3.923647932131495,41.16997792494481,54.054054054054056,20
