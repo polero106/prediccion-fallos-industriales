@@ -1,6 +1,6 @@
-# Fase 1. Analisis exploratorio descriptivo
+﻿# Fase 1. Análisis exploratorio descriptivo
 
-## 1. Informacion general del dataset
+## 1. Información general del dataset
 
 El dataset contiene 944 registros y 10 variables.
 
@@ -10,20 +10,20 @@ La variable objetivo es `fail`, donde `1` indica fallo y `0` funcionamiento corr
 
 | Variable | Descripcion |
 |---|---|
-| `footfall` | Numero de personas u objetos que pasan cerca de la maquina |
-| `tempMode` | Modo de funcionamiento termico |
-| `AQ` | Indice de calidad del aire |
+| `footfall` | Número de personas u objetos que pasan cerca de la máquina |
+| `tempMode` | Modo de funcionamiento térmico |
+| `AQ` | Índice de calidad del aire |
 | `USS` | Sensor ultrasonico |
-| `CS` | Sensor de corriente electrica |
-| `VOC` | Nivel de compuestos organicos volatiles |
+| `CS` | Sensor de corriente eléctrica |
+| `VOC` | Nivel de compuestos orgánicos volátiles |
 | `RP` | Posicion rotacional o RPM |
 | `IP` | Presion de entrada |
-| `Temperature` | Temperatura de operacion |
+| `Temperature` | Temperatura de operación |
 | `fail` | Indicador de fallo: 1 fallo, 0 funcionamiento correcto |
 
-## 3. Distribucion de las variables
+## 3. Distribución de las variables
 
-Resumen estadistico de las variables numericas:
+Resumen estadístico de las variables numericas:
 
 |  | count | mean | std | min | 25% | 50% | 75% | max |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -38,13 +38,13 @@ Resumen estadistico de las variables numericas:
 | Temperature | 944.000 | 16.332 | 5.975 | 1.000 | 14.000 | 17.000 | 21.000 | 24.000 |
 | fail | 944.000 | 0.416 | 0.493 | 0.000 | 0.000 | 0.000 | 1.000 | 1.000 |
 
-Grafico generado: `outputs/figures/fase1/fase1_distribuciones_sensores.png`.
+Grafico generado: `outputs/figures/fase1/fase1_distribuciónes_sensores.png`.
 
-## 4. Relaciones entre sensores
+## 4. Relaciónes entre sensores
 
-Correlaciones mas relevantes entre sensores:
+Correlaciónes más relevantes entre sensores:
 
-| variable_1 | variable_2 | correlacion |
+| variable_1 | variable_2 | correlación |
 | --- | --- | --- |
 | AQ | VOC | 0.619 |
 | tempMode | RP | 0.409 |
@@ -59,9 +59,9 @@ Correlaciones mas relevantes entre sensores:
 | AQ | USS | -0.157 |
 | CS | Temperature | 0.144 |
 
-## 5. Correlaciones con la variable objetivo
+## 5. Correlaciónes con la variable objetivo
 
-Correlacion de cada variable con `fail`:
+Correlación de cada variable con `fail`:
 
 |  | corr_con_fail |
 | --- | --- |
@@ -76,18 +76,18 @@ Correlacion de cada variable con `fail`:
 | footfall | -0.073 |
 | USS | -0.467 |
 
-Grafico generado: `outputs/figures/fase1/fase1_matriz_correlacion.png`.
+Grafico generado: `outputs/figures/fase1/fase1_matriz_correlación.png`.
 
 ## 6. Comportamiento de la variable objetivo `fail`
 
-Distribucion de clases:
+Distribución de clases:
 
 | Clase `fail` | Registros | Porcentaje |
 |---|---:|---:|
 | 0 - funcionamiento correcto | 551 | 58.37% |
 | 1 - fallo | 393 | 41.63% |
 
-Comparacion de medias por clase:
+Comparación de medias por clase:
 
 |  | 0 | 1 |
 | --- | --- | --- |
@@ -101,7 +101,7 @@ Comparacion de medias por clase:
 | IP | 4.450 | 4.730 |
 | Temperature | 15.370 | 17.680 |
 
-Comparacion de medianas por clase:
+Comparación de medianas por clase:
 
 |  | 0 | 1 |
 | --- | --- | --- |
@@ -115,23 +115,25 @@ Comparacion de medianas por clase:
 | IP | 4.000 | 5.000 |
 | Temperature | 16.000 | 19.000 |
 
-Graficos generados:
+Gráficos generados:
 
 - `outputs/figures/fase1/fase1_sensores_por_fail.png`
 - `outputs/figures/fase1/fase1_footfall_por_fail_log.png`
 - `outputs/figures/fase1/fase1_sensores_por_fail_subplots.png`
 
-## 7. Distribucion de clases
+## 7. Distribución de clases
 
 El dataset tiene un 58.37% de registros sin fallo y un 41.63% con fallo.
 
-Grafico generado: `outputs/figures/fase1/fase1_distribucion_fail.png`.
+Grafico generado: `outputs/figures/fase1/fase1_distribución_fail.png`.
 
 ## 8. Archivos generados
 
-- `outputs/figures/fase1/fase1_distribuciones_sensores.png`
-- `outputs/figures/fase1/fase1_distribucion_fail.png`
-- `outputs/figures/fase1/fase1_matriz_correlacion.png`
+- `outputs/figures/fase1/fase1_distribuciónes_sensores.png`
+- `outputs/figures/fase1/fase1_distribución_fail.png`
+- `outputs/figures/fase1/fase1_matriz_correlación.png`
 - `outputs/figures/fase1/fase1_sensores_por_fail.png`
 - `outputs/figures/fase1/fase1_footfall_por_fail_log.png`
 - `outputs/figures/fase1/fase1_sensores_por_fail_subplots.png`
+
+

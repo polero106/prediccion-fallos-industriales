@@ -1,6 +1,6 @@
-# Fase 3. Evaluacion de variables generadas
+﻿# Fase 3. Evaluacion de variables generadas
 
-## 1. Correlacion con `fail`
+## 1. Correlación con `fail`
 
 |  | corr_con_fail |
 | --- | --- |
@@ -14,11 +14,11 @@
 | temp_alta | 0.131 |
 | ip_temperature_ratio | -0.119 |
 
-La variable generada con mayor asociacion lineal con `fail` es `air_risk_index`, con una correlacion de 0.789.
+La variable generada con mayor asociacion lineal con `fail` es `air_risk_index`, con una correlación de 0.789.
 
-Grafico generado: `outputs/figures/fase3/fase3_correlacion_features_fail.png`.
+Grafico generado: `outputs/figures/fase3/fase3_correlación_features_fail.png`.
 
-## 2. Comparacion de medias por clase
+## 2. Comparación de medias por clase
 
 |  | 0 | 1 | diferencia_media_1_menos_0 |
 | --- | --- | --- | --- |
@@ -49,8 +49,10 @@ Grafico generado: `outputs/figures/fase3/fase3_temp_rango_fail.png`.
 
 ## 4. Conclusion
 
-Las variables mas prometedoras son las que combinan las senales detectadas en la Fase 1: `environmental_mechanical_risk`, `air_risk_index`, `ultrasonic_risk` y `risk_score`.
+Las variables más prometedoras son las que combinan las señales detectadas en la Fase 1: `environmental_mechanical_risk`, `air_risk_index`, `ultrasonic_risk` y `risk_score`.
 
-Estas variables son utiles porque no solo resumen informacion estadistica, sino que tambien tienen una interpretacion industrial clara: deterioro ambiental, cambios en el sensor ultrasonico, aumento de temperatura y acumulacion de condiciones de riesgo.
+Estas variables son útiles porque no solo resumen información estadistica, sino que también tienen una interpretación industrial clara: deterioro ambiental, cambios en el sensor ultrasonico, aumento de temperatura y acumulacion de condiciónes de riesgo.
 
-No obstante, estas variables deben validarse posteriormente mediante modelos de Machine Learning. La correlacion y las diferencias por clase indican potencial, pero la evaluacion definitiva se realizara comparando el rendimiento de los modelos en fases posteriores.
+No obstante, estas variables deben validarse posteriormente mediante modelos de Machine Learning. La correlación y las diferencias por clase indican potencial, pero la evaluacion definitiva se realizara comparando el rendimiento de los modelos en fases posteriores.
+
+

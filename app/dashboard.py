@@ -40,6 +40,43 @@ st.set_page_config(
     layout="wide",
 )
 
+st.markdown(
+    """
+    <style>
+    section[data-testid="stSidebar"] [data-baseweb="tag"] {
+        border-radius: 8px;
+        color: white;
+        font-weight: 600;
+    }
+
+    section[data-testid="stSidebar"] [data-baseweb="tag"]:nth-of-type(5n + 1) {
+        background-color: #2F80ED;
+    }
+
+    section[data-testid="stSidebar"] [data-baseweb="tag"]:nth-of-type(5n + 2) {
+        background-color: #27AE60;
+    }
+
+    section[data-testid="stSidebar"] [data-baseweb="tag"]:nth-of-type(5n + 3) {
+        background-color: #F2994A;
+    }
+
+    section[data-testid="stSidebar"] [data-baseweb="tag"]:nth-of-type(5n + 4) {
+        background-color: #9B51E0;
+    }
+
+    section[data-testid="stSidebar"] [data-baseweb="tag"]:nth-of-type(5n + 5) {
+        background-color: #EB5757;
+    }
+
+    section[data-testid="stSidebar"] [data-baseweb="tag"] svg {
+        fill: white;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 
 @st.cache_data
 def load_csv(path: Path) -> pd.DataFrame:
@@ -52,6 +89,17 @@ def load_model(path: Path):
 
 
 def add_risk_predictions(df: pd.DataFrame) -> pd.DataFrame:
+    health_path = DATA_DIR / "data_health_index.csv"
+    if health_path.exists():
+        scored = load_csv(health_path)
+        if "riesgo" not in scored.columns and "probabilidad_fallo" in scored.columns:
+            scored["riesgo"] = pd.cut(
+                scored["probabilidad_fallo"],
+                bins=[-0.01, 0.33, 0.66, 1.0],
+                labels=["Bajo", "Medio", "Alto"],
+            )
+        return scored
+
     model = load_model(MODEL_PATH)
     scored = df.copy()
     scored["probabilidad_fallo"] = model.predict_proba(scored[RISK_COLUMNS])[:, 1]
@@ -79,7 +127,7 @@ permutation_importance = load_csv(REPORTS_DIR / "fase6" / "fase6_permutation_imp
 risk_factors = load_csv(REPORTS_DIR / "fase6" / "fase6_factores_riesgo.csv")
 scored = add_risk_predictions(anomalies)
 
-st.title("Sistema inteligente de monitorizacion y prediccion de fallos")
+st.title("Sistema inteligente de monitorización y predicción de fallos")
 
 st.sidebar.header("Filtros")
 risk_filter = st.sidebar.multiselect(
@@ -89,7 +137,7 @@ risk_filter = st.sidebar.multiselect(
 )
 show_anomalies = st.sidebar.selectbox(
     "Tipo de registro",
-    options=["Todos", "Normales", "Anomalos LOF"],
+    options=["Todos", "Normales", "Anómalos LOF"],
 )
 min_probability = st.sidebar.slider(
     "Probabilidad minima de fallo",
@@ -98,12 +146,26 @@ min_probability = st.sidebar.slider(
     value=0.0,
     step=0.05,
 )
+health_filter = st.sidebar.multiselect(
+    "Estado de salud",
+    options=["Saludable", "Bajo riesgo", "Riesgo moderado", "Riesgo alto", "Estado crítico"],
+    default=["Saludable", "Bajo riesgo", "Riesgo moderado", "Riesgo alto", "Estado crítico"],
+)
+alert_filter = st.sidebar.multiselect(
+    "Alerta de mantenimiento",
+    options=["Sin alerta", "Revisar", "Prioritario", "Crítico"],
+    default=["Sin alerta", "Revisar", "Prioritario", "Crítico"],
+)
 
 filtered = scored[scored["riesgo"].astype(str).isin(risk_filter)].copy()
 filtered = filtered[filtered["probabilidad_fallo"] >= min_probability]
+if "machine_health_status" in filtered.columns:
+    filtered = filtered[filtered["machine_health_status"].isin(health_filter)]
+if "maintenance_alert" in filtered.columns:
+    filtered = filtered[filtered["maintenance_alert"].isin(alert_filter)]
 if show_anomalies == "Normales":
     filtered = filtered[filtered["lof_anomaly"] == 0]
-elif show_anomalies == "Anomalos LOF":
+elif show_anomalies == "Anómalos LOF":
     filtered = filtered[filtered["lof_anomaly"] == 1]
 
 if filtered.empty:
@@ -111,8 +173,8 @@ if filtered.empty:
     st.stop()
 
 section_title("Resumen filtrado")
-st.caption("Estos indicadores cambian segun los filtros laterales.")
-col1, col2, col3, col4, col5 = st.columns(5)
+st.caption("Estos indicadores cambian según los filtros laterales.")
+col1, col2, col3, col4, col5, col6 = st.columns(6)
 with col1:
     metric_card("Registros", f"{len(filtered):,}".replace(",", "."))
 with col2:
@@ -123,14 +185,20 @@ with col4:
     metric_card("Anomalias LOF", int(filtered["lof_anomaly"].sum()))
 with col5:
     metric_card("Riesgo alto", int((filtered["riesgo"] == "Alto").sum()))
+with col6:
+    if "machine_health_index" in filtered.columns:
+        metric_card("Salud media", f"{filtered['machine_health_index'].mean():.1f}")
+    else:
+        metric_card("Salud media", "N/D")
 
 st.divider()
 
-tab_overview, tab_anomalies, tab_risk, tab_variables, tab_sensors, tab_model = st.tabs(
+tab_overview, tab_anomalies, tab_risk, tab_health, tab_variables, tab_sensors, tab_model = st.tabs(
     [
         "Estado",
         "Anomalias",
         "Predicciones",
+        "Salud y alertas",
         "Variables",
         "Sensores",
         "Modelos",
@@ -138,7 +206,7 @@ tab_overview, tab_anomalies, tab_risk, tab_variables, tab_sensors, tab_model = s
 )
 
 with tab_overview:
-    section_title("Indicadores del estado de las maquinas filtradas")
+    section_title("Indicadores del estado de las máquinas filtradas")
     c1, c2 = st.columns(2)
     with c1:
         fail_counts = filtered["fail"].value_counts().rename(index={0: "Sin fallo", 1: "Fallo"}).reset_index()
@@ -176,6 +244,9 @@ with tab_overview:
                 "USS",
                 "Temperature",
                 "risk_score",
+                "machine_health_index",
+                "machine_health_status",
+                "maintenance_alert",
             ]
         ].sort_values("probabilidad_fallo", ascending=False),
         use_container_width=True,
@@ -183,12 +254,12 @@ with tab_overview:
     )
 
 with tab_anomalies:
-    section_title("Distribucion de anomalias")
+    section_title("Distribución de anomalías")
     c1, c2 = st.columns(2)
     with c1:
         anomaly_counts = (
             filtered["lof_anomaly"]
-            .map({0: "Normal", 1: "Anomalo"})
+            .map({0: "Normal", 1: "Anómalo"})
             .value_counts()
             .reset_index()
         )
@@ -198,7 +269,7 @@ with tab_anomalies:
             x="tipo",
             y="registros",
             color="tipo",
-            title="Registros normales y anomalos",
+            title="Registros normales y anómalos",
         )
         st.plotly_chart(fig, use_container_width=True)
     with c2:
@@ -206,7 +277,7 @@ with tab_anomalies:
             filtered.groupby("lof_anomaly")["fail"]
             .mean()
             .mul(100)
-            .rename(index={0: "Normal", 1: "Anomalo"})
+            .rename(index={0: "Normal", 1: "Anómalo"})
             .reset_index()
         )
         anomaly_fail.columns = ["tipo", "tasa_fallo"]
@@ -215,7 +286,7 @@ with tab_anomalies:
             x="tipo",
             y="tasa_fallo",
             color="tipo",
-            title="Tasa de fallo en registros normales y anomalos",
+            title="Tasa de fallo en registros normales y anómalos",
         )
         fig.update_yaxes(title="Porcentaje de fail = 1")
         st.plotly_chart(fig, use_container_width=True)
@@ -227,7 +298,7 @@ with tab_anomalies:
         color="lof_anomaly",
         symbol="fail",
         hover_data=["probabilidad_fallo", "VOC", "AQ", "USS", "Temperature"],
-        title="Anomalias frente a riesgo ambiental y mecanico",
+        title="Anomalías frente a riesgo ambiental y mecánico",
     )
     st.plotly_chart(fig, use_container_width=True)
 
@@ -269,11 +340,74 @@ with tab_risk:
                 "Temperature",
                 "air_risk_index",
                 "risk_score",
+                "machine_health_index",
+                "machine_health_status",
+                "maintenance_alert",
             ]
         ],
         use_container_width=True,
         height=420,
     )
+
+with tab_health:
+    section_title("Índice de Salud de la Máquina")
+    c1, c2 = st.columns(2)
+    if {"machine_health_status", "maintenance_alert", "machine_health_index"}.issubset(filtered.columns):
+        with c1:
+            order = ["Saludable", "Bajo riesgo", "Riesgo moderado", "Riesgo alto", "Estado crítico"]
+            health_counts = filtered["machine_health_status"].value_counts().reindex(order).fillna(0).reset_index()
+            health_counts.columns = ["estado", "registros"]
+            fig = px.bar(
+                health_counts,
+                x="estado",
+                y="registros",
+                color="estado",
+                title="Estado de salud operativo",
+            )
+            st.plotly_chart(fig, use_container_width=True)
+        with c2:
+            alert_order = ["Sin alerta", "Revisar", "Prioritario", "Crítico"]
+            alert_counts = filtered["maintenance_alert"].value_counts().reindex(alert_order).fillna(0).reset_index()
+            alert_counts.columns = ["alerta", "registros"]
+            fig = px.bar(
+                alert_counts,
+                x="alerta",
+                y="registros",
+                color="alerta",
+                title="Alertas automáticas de mantenimiento",
+            )
+            st.plotly_chart(fig, use_container_width=True)
+
+        fig = px.histogram(
+            filtered,
+            x="machine_health_index",
+            color="maintenance_alert",
+            nbins=30,
+            title="Distribución del índice de salud",
+        )
+        st.plotly_chart(fig, use_container_width=True)
+
+        st.dataframe(
+            filtered[
+                [
+                    "machine_health_index",
+                    "machine_health_status",
+                    "maintenance_alert",
+                    "probabilidad_fallo",
+                    "fail",
+                    "lof_anomaly",
+                    "VOC",
+                    "AQ",
+                    "USS",
+                    "Temperature",
+                    "risk_score",
+                ]
+            ].sort_values(["alert_priority", "probabilidad_fallo"], ascending=False),
+            use_container_width=True,
+            height=420,
+        )
+    else:
+        st.warning("Ejecuta src/mejoras_opcionales_indice_salud.py para generar el índice de salud y las alertas.")
 
 with tab_variables:
     section_title("Variables mas relevantes")
@@ -311,7 +445,7 @@ with tab_variables:
     st.plotly_chart(fig, use_container_width=True)
 
 with tab_sensors:
-    section_title("Graficas de sensores y metricas relevantes")
+    section_title("Gráficas de sensores y métricas relevantes")
     selected_sensor = st.selectbox(
         "Sensor o variable",
         ["VOC", "AQ", "USS", "Temperature", "IP", "RP", "air_risk_index", "risk_score"],
@@ -323,7 +457,7 @@ with tab_sensors:
             x="fail",
             y=selected_sensor,
             color="fail",
-            title=f"{selected_sensor} segun fallo",
+            title=f"{selected_sensor} según fallo",
         )
         st.plotly_chart(fig, use_container_width=True)
     with c2:
@@ -333,7 +467,7 @@ with tab_sensors:
             y=selected_sensor,
             color="riesgo",
             category_orders={"riesgo": ["Bajo", "Medio", "Alto"]},
-            title=f"{selected_sensor} segun nivel de riesgo",
+            title=f"{selected_sensor} según nivel de riesgo",
         )
         st.plotly_chart(fig, use_container_width=True)
 
@@ -344,7 +478,7 @@ with tab_sensors:
         color="probabilidad_fallo",
         size="risk_score",
         hover_data=["fail", "lof_anomaly", "USS", "Temperature"],
-        title="Relacion VOC-AQ coloreada por probabilidad de fallo",
+        title="Relación VOC-AQ coloreada por probabilidad de fallo",
         color_continuous_scale="Reds",
     )
     st.plotly_chart(fig, use_container_width=True)
@@ -371,6 +505,6 @@ with tab_model:
 
     st.info(
         "El modelo final utilizado es Random Forest. Se prioriza el recall de fail = 1 "
-        "porque en mantenimiento predictivo es mas critico no detectar un fallo real "
+        "porque en mantenimiento predictivo es más crítico no detectar un fallo real "
         "que generar una alerta preventiva."
     )

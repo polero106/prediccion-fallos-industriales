@@ -1,4 +1,4 @@
-# Fase 2. Calidad de los datos
+﻿# Fase 2. Calidad de los datos
 
 ## 1. Resumen general
 
@@ -66,7 +66,7 @@ Se han encontrado 1 registros duplicados exactos. A continuacion se muestran las
 | Temperature | 1 | 24 | 16.332 | 17.000 |
 | fail | 0 | 1 | 0.416 | 0.000 |
 
-## 6. Valores atipicos segun IQR
+## 6. Valores atípicos según IQR
 
 Se ha aplicado el metodo del rango intercuartilico: valores por debajo de `Q1 - 1.5 * IQR` o por encima de `Q3 + 1.5 * IQR`.
 
@@ -93,3 +93,5 @@ Grafico generado: `outputs/figures/fase2/fase2_outliers_iqr.png`.
 - `outputs/figures/fase2/fase2_valores_nulos.png`
 - `outputs/figures/fase2/fase2_outliers_iqr.png`
 - `outputs/figures/fase2/fase2_transformacion_footfall.png`
+
+
